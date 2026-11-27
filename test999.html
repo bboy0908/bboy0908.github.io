@@ -24,7 +24,7 @@
             user-select: none;
         }
 
-        /* 1. 滑鼠專用數字密碼鎖層 */
+        /* 1. 滑鼠專用無框數字密碼鎖層 */
         #lockOverlay {
             position: fixed;
             inset: 0;
@@ -38,7 +38,7 @@
             background: #18191e;
             border: 2px solid #2f333f;
             border-radius: 24px;
-            padding: 30px;
+            padding: 32px 30px 28px;
             width: 330px;
             text-align: center;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
@@ -52,22 +52,8 @@
         .lock-card p {
             color: #9aa0b2;
             font-size: 0.9rem;
-            margin: 0 0 20px 0;
+            margin: 0 0 24px 0;
             font-family: sans-serif;
-        }
-        .pin-display {
-            width: 90%;
-            padding: 12px;
-            font-size: 1.8rem;
-            text-align: center;
-            border-radius: 12px;
-            border: 2px solid #3c404d;
-            background: #000;
-            color: var(--spoon-yellow);
-            margin-bottom: 20px;
-            outline: none;
-            letter-spacing: 6px;
-            cursor: default;
         }
         .keypad-grid {
             display: grid;
@@ -81,30 +67,16 @@
             border-radius: 14px;
             font-size: 1.6rem;
             font-weight: bold;
-            padding: 14px 0;
+            padding: 15px 0;
             cursor: pointer;
             transition: background 0.1s, transform 0.1s;
         }
         .btn-key:hover { background: #303442; }
-        .btn-key:active { background: #3c404d; transform: scale(0.96); }
+        .btn-key:active { background: #3c404d; transform: scale(0.95); }
         .btn-key.btn-fn {
             color: var(--spoon-yellow);
-            font-size: 1.15rem;
+            font-size: 1.2rem;
         }
-        .lock-error {
-            color: #ff5252;
-            font-size: 0.9rem;
-            height: 20px;
-            margin-top: 14px;
-            font-family: sans-serif;
-            font-weight: bold;
-        }
-        @keyframes shakeAnim {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
-        }
-        .shake { animation: shakeAnim 0.35s ease-in-out; }
 
         /* 2. 模式選擇與多影片載入層 */
         .setup-overlay {
@@ -279,7 +251,7 @@
             border-bottom: 4px dashed var(--spoon-blue);
             border-radius: 18px;
             padding-bottom: 1.5vh;
-            transition: background-color 0.2s;
+            transition: background-color 0.3s;
         }
         .now-serving-text {
             font-size: min(2.2vw, 4.5vh);
@@ -300,30 +272,27 @@
             display: inline-block;
         }
 
-        /* 跳號閃爍＋放大動畫 (約 2.8 秒) */
+        /* 跳號溫和閃爍＋輕微放大動畫 (每 1.6 秒平緩呼吸一次，共 3 次) */
         @keyframes callFlashBox {
             0%, 100% { background-color: transparent; }
-            15%, 45%, 75% { background-color: var(--spoon-blue); }
-            30%, 60%, 90% { background-color: var(--spoon-yellow); }
+            50% { background-color: var(--spoon-blue); }
         }
         @keyframes callFlashLabel {
             0%, 100% { color: var(--spoon-blue); }
-            15%, 45%, 75% { color: var(--spoon-yellow); }
-            30%, 60%, 90% { color: var(--spoon-blue); }
+            50% { color: var(--spoon-yellow); }
         }
         @keyframes callPulseNum {
-            0%, 100% { transform: scale(1); }
-            15%, 45%, 75% { transform: scale(1.08); color: var(--spoon-yellow); }
-            30%, 60%, 90% { transform: scale(1); color: var(--spoon-white); }
+            0%, 100% { transform: scale(1); color: var(--spoon-white); }
+            50% { transform: scale(1.06); color: var(--spoon-yellow); }
         }
         .queue-top-current.flash-alert {
-            animation: callFlashBox 0.7s ease-in-out 4;
+            animation: callFlashBox 1.6s ease-in-out 3;
         }
         .queue-top-current.flash-alert .now-serving-text {
-            animation: callFlashLabel 0.7s ease-in-out 4;
+            animation: callFlashLabel 1.6s ease-in-out 3;
         }
         .queue-top-current.flash-alert .current-number {
-            animation: callPulseNum 0.7s ease-in-out 4;
+            animation: callPulseNum 1.6s ease-in-out 3;
         }
 
         /* 右下歷史號碼區 (3列 x 2行網格) */
@@ -510,12 +479,11 @@
 </head>
 <body>
 
-    <!-- 1. 滑鼠專用密碼鎖層 -->
+    <!-- 1. 滑鼠專用無框密碼鎖層 -->
     <div id="lockOverlay">
         <div class="lock-card" id="lockCard">
             <h2>SYSTEM LOCKED</h2>
-            <p>請點擊輸入 4 位系統密碼</p>
-            <input type="password" id="pinInput" class="pin-display" placeholder="••••" readonly>
+            <p>請直接點擊密碼解鎖</p>
             <div class="keypad-grid">
                 <button type="button" class="btn-key" onclick="pressKey('1')">1</button>
                 <button type="button" class="btn-key" onclick="pressKey('2')">2</button>
@@ -528,9 +496,8 @@
                 <button type="button" class="btn-key" onclick="pressKey('9')">9</button>
                 <button type="button" class="btn-key btn-fn" onclick="clearKeys()">C</button>
                 <button type="button" class="btn-key" onclick="pressKey('0')">0</button>
-                <button type="button" class="btn-key btn-fn" onclick="verifyPassword()">OK</button>
+                <button type="button" class="btn-key btn-fn" onclick="backspaceKey()">⌫</button>
             </div>
-            <div id="lockError" class="lock-error"></div>
         </div>
     </div>
 
@@ -623,35 +590,25 @@
     const DEFAULT_VIDEO_URL = "promo.mp4";
 
     // =========================================================================
-    // 2. 滑鼠專用密碼鎖邏輯
+    // 2. 無框即時感應密碼鎖邏輯（按完 2883 即刻進入選項介面）
     // =========================================================================
-    const pinInput = document.getElementById('pinInput');
-    const lockError = document.getElementById('lockError');
-    const lockCard = document.getElementById('lockCard');
     const lockOverlay = document.getElementById('lockOverlay');
+    let enteredPin = "";
 
     function pressKey(num) {
-        if (pinInput.value.length < 8) {
-            pinInput.value += num;
-            lockError.innerText = "";
+        enteredPin = (enteredPin + num).slice(-SYSTEM_PASSWORD.length);
+        if (enteredPin === SYSTEM_PASSWORD) {
+            enteredPin = "";
+            lockOverlay.style.display = 'none';
         }
     }
 
     function clearKeys() {
-        pinInput.value = "";
-        lockError.innerText = "";
+        enteredPin = "";
     }
 
-    function verifyPassword() {
-        if (pinInput.value === SYSTEM_PASSWORD) {
-            lockOverlay.style.display = 'none';
-        } else {
-            lockError.innerText = "密碼錯誤 / Incorrect PIN";
-            pinInput.value = "";
-            lockCard.classList.remove('shake');
-            void lockCard.offsetWidth;
-            lockCard.classList.add('shake');
-        }
+    function backspaceKey() {
+        enteredPin = enteredPin.slice(0, -1);
     }
 
     // =========================================================================
@@ -671,7 +628,6 @@
     videoFileInput.addEventListener('change', (e) => {
         const files = Array.from(e.target.files);
         if (files.length > 0) {
-            // 釋放舊的記憶體網址
             videoPlaylist.forEach(url => {
                 if (url.startsWith('blob:')) URL.revokeObjectURL(url);
             });
@@ -695,7 +651,6 @@
     function playPlaylistIndex(index) {
         if (videoPlaylist.length === 0) return;
         currentVideoIdx = index % videoPlaylist.length;
-        // 只有單一影片時用原生 loop 無縫循環；多於一條時靠 ended 事件順序切換
         promoVideo.loop = (videoPlaylist.length === 1);
         promoVideo.src = videoPlaylist[currentVideoIdx];
         promoVideo.load();
@@ -718,7 +673,6 @@
 
     promoVideo.addEventListener('error', () => {
         if (videoPlaylist.length > 1) {
-            // 若其中一條檔案損壞，自動跳播下一條
             playPlaylistIndex(currentVideoIdx + 1);
         } else {
             noVideoHint.style.display = 'block';
@@ -735,7 +689,6 @@
         }
     }
 
-    // 滑鼠閒置 3 秒自動隱藏左上角按鈕
     function revealVideoControls() {
         videoControlsBar.classList.remove('hidden');
         if (controlsHideTimer) clearTimeout(controlsHideTimer);
@@ -844,7 +797,6 @@
         msg.timestamp = Date.now();
         bc.postMessage(msg);
         if (mqttClient.connected) {
-            // 使用 retain: true 確保新開啟或重整嘅螢幕能即時同步最後狀態
             mqttClient.publish(CLOUD_CHANNEL, JSON.stringify(msg), { retain: true });
         }
     }
@@ -868,10 +820,8 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
         requestWakeLock();
 
-        // 恢復上次斷線或重整前嘅號碼紀錄
         restoreStateFromLocal();
 
-        // 解鎖瀏覽器語音權限
         window.speechSynthesis.cancel();
         const unlockUtterance = new SpeechSynthesisUtterance(" ");
         unlockUtterance.volume = 0;
@@ -1040,7 +990,6 @@
     // 6. 畫面更新與收銀操作
     // =========================================================================
     function handleSignal(data) {
-        // 判斷是否為超過 15 秒前發出的歷史保留訊號（重整網頁時只靜音同步畫面，不重播語音）
         const isStaleRetained = data.timestamp && (Date.now() - data.timestamp > 15000);
 
         if (data.type === 'CALL') {
@@ -1048,7 +997,6 @@
             bigNumber.innerText = data.num;
             controlActiveNum.innerText = data.num;
 
-            // 將最新叫號置頂，若原本已在履歷中則移到第一位而不重複
             logs = logs.filter(item => item !== data.num);
             logs.unshift(data.num);
             if (logs.length > 6) logs.pop();
